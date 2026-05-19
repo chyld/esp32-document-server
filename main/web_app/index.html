@@ -390,8 +390,18 @@ function newDoc() {
 
 // ── delete doc ──
 async function deleteDoc(id) {
-  if (!confirm('Delete this document?')) return;
   try {
+    let content;
+    if (id === state.activeId) {
+      content = textInput.value;
+    } else {
+      const doc = await api.get(id);
+      content = doc.content || '';
+    }
+    if (content.trim() !== '') {
+      showToast('Clear the document before deleting');
+      return;
+    }
     await api.delete(id);
     state.docs = state.docs.filter(d => d.id !== id);
     if (state.activeId === id) showWelcome();
