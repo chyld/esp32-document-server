@@ -1,1 +1,14 @@
-idf_component_register(SRCS "main.c" INCLUDE_DIRS ".")
+idf_component_register(
+    SRCS
+        "main.c"
+        "nvs_storage/nvs_storage.c"
+        "wifi/wifi.c"
+        "http_server/http_server.c"
+        "provisioning/provisioning.c"
+    INCLUDE_DIRS
+        "."
+        "nvs_storage"
+        "wifi"
+        "http_server"
+        "provisioning"
+)
