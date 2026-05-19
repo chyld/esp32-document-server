@@ -55,7 +55,7 @@ esp_err_t storage_list_docs(doc_meta_t *out, int *count) {
         out[n].id[id_len] = '\0';
 
         /* read title and modified from file */
-        char path[64];
+        char path[280];
         snprintf(path, sizeof(path), "%s/%s", DOCS_DIR, entry->d_name);
         FILE *f = fopen(path, "r");
         if (!f) continue;
