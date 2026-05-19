@@ -88,7 +88,8 @@ static esp_err_t handle_index(httpd_req_t *req) {
 }
 
 static esp_err_t handle_list_docs(httpd_req_t *req) {
-    doc_meta_t docs[STORAGE_MAX_DOCS];
+    doc_meta_t *docs = malloc(sizeof(doc_meta_t) * STORAGE_MAX_DOCS);
+    if (!docs) { send_error(req, HTTPD_500_INTERNAL_SERVER_ERROR, "out of memory"); return ESP_FAIL; }
     int count = 0;
     storage_list_docs(docs, &count);
 
@@ -107,6 +108,7 @@ static esp_err_t handle_list_docs(httpd_req_t *req) {
 
     send_json(req, buf);
     free(buf);
+    free(docs);
     return ESP_OK;
 }
 
@@ -120,12 +122,16 @@ static esp_err_t handle_create_doc(httpd_req_t *req) {
         return ESP_FAIL;
     }
 
-    char title[STORAGE_MAX_TITLE] = {}, content[BUF_SIZE] = {};
+    char title[STORAGE_MAX_TITLE] = {};
+    char *content = malloc(BUF_SIZE);
+    if (!content) { free(body); send_error(req, HTTPD_500_INTERNAL_SERVER_ERROR, "out of memory"); return ESP_FAIL; }
+    content[0] = '\0';
     json_str(body, "title",   title,   sizeof(title));
-    json_str(body, "content", content, sizeof(content));
+    json_str(body, "content", content, BUF_SIZE);
     free(body);
 
     if (strlen(title) == 0) {
+        free(content);
         send_error(req, HTTPD_400_BAD_REQUEST, "title required");
         return ESP_FAIL;
     }
@@ -133,6 +139,7 @@ static esp_err_t handle_create_doc(httpd_req_t *req) {
     char id[STORAGE_MAX_ID_LEN];
     storage_gen_id(id, sizeof(id));
     storage_write_doc(id, title, content);
+    free(content);
 
     char resp[64];
     snprintf(resp, sizeof(resp), "{\"id\":\"%s\"}", id);
@@ -174,12 +181,16 @@ static esp_err_t handle_update_doc(httpd_req_t *req) {
         return ESP_FAIL;
     }
 
-    char title[STORAGE_MAX_TITLE] = {}, content[BUF_SIZE] = {};
+    char title[STORAGE_MAX_TITLE] = {};
+    char *content = malloc(BUF_SIZE);
+    if (!content) { free(body); send_error(req, HTTPD_500_INTERNAL_SERVER_ERROR, "out of memory"); return ESP_FAIL; }
+    content[0] = '\0';
     json_str(body, "title",   title,   sizeof(title));
-    json_str(body, "content", content, sizeof(content));
+    json_str(body, "content", content, BUF_SIZE);
     free(body);
 
     storage_write_doc(id, title, content);
+    free(content);
     send_json(req, "{\"ok\":true}");
     return ESP_OK;
 }
