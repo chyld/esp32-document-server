@@ -5,10 +5,16 @@ idf_component_register(
         "wifi/wifi.c"
         "http_server/http_server.c"
         "provisioning/provisioning.c"
+        "storage/storage.c"
+        "web_app/web_app.c"
     INCLUDE_DIRS
         "."
         "nvs_storage"
         "wifi"
         "http_server"
         "provisioning"
+        "storage"
+        "web_app"
+    EMBED_TXTFILES
+        "web_app/index.html"
 )

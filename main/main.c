@@ -1,6 +1,8 @@
 #include "nvs_storage.h"
 #include "wifi.h"
 #include "provisioning.h"
+#include "storage.h"
+#include "web_app.h"
 #include "esp_log.h"
 
 #define TAG "main"
@@ -25,6 +27,6 @@ void app_main(void) {
         return;
     }
 
-    ESP_LOGI(TAG, "ready");
-    // TODO: start web app
+    ESP_ERROR_CHECK(storage_init());
+    ESP_ERROR_CHECK(web_app_start());
 }
