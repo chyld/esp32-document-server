@@ -2,6 +2,8 @@
 
 A self-hosted document editor that runs entirely on an ESP32-C6. It serves a web app over WiFi, stores documents on a LittleFS partition, and handles WiFi provisioning via a built-in setup page.
 
+<img width="1669" height="456" alt="image" src="https://github.com/user-attachments/assets/61c9ed92-5d83-43db-a9d0-f57a49eb8a70" />
+
 ---
 
 ### Start the ESP-IDF Docker Environment
@@ -62,7 +64,7 @@ main/
 | `factory` | app/factory | 0x10000 | 1 MB | Firmware and embedded web assets |
 | `storage` | data/spiffs | 0x110000 | ~3 MB | User documents (LittleFS) |
 
-<img width="3307" height="882" alt="image" src="https://github.com/user-attachments/assets/8436b70f-9476-400a-9fb7-86e2c1654f02" />
+<img width="1335" height="745" alt="image" src="https://github.com/user-attachments/assets/32b55ae2-cff4-46bd-bf74-76b6d49abd82" />
 
 ---
 
