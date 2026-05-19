@@ -18,7 +18,6 @@
     --danger:    #dc2626;
     --sidebar-w: 260px;
     --radius:    8px;
-    --shadow:    0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
   }
 
   body {
@@ -79,11 +78,10 @@
     align-items: center;
     padding: 9px 16px;
     cursor: pointer;
-    border-radius: 0;
     transition: background .1s;
     gap: 8px;
   }
-  .doc-item:hover { background: var(--bg); }
+  .doc-item:hover  { background: var(--bg); }
   .doc-item.active { background: #eff6ff; }
 
   .doc-item-text {
@@ -157,117 +155,41 @@
   }
   #title-input::placeholder { color: var(--muted); }
 
-  .btn {
-    padding: 7px 14px;
+  #btn-save {
+    padding: 7px 16px;
     border-radius: var(--radius);
-    border: 1px solid var(--border);
-    background: var(--surface);
+    border: none;
+    background: var(--accent);
+    color: #fff;
     font-size: 13px;
     font-weight: 500;
     cursor: pointer;
-    transition: background .15s, border-color .15s;
+    transition: background .15s;
     white-space: nowrap;
   }
-  .btn:hover { background: var(--bg); }
-  .btn-primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-  }
-  .btn-primary:hover { background: var(--accent-h); border-color: var(--accent-h); }
-
-  .btn-group { display: flex; gap: 6px; }
-
-  #content-area {
-    flex: 1;
-    overflow: hidden;
-    display: flex;
-  }
+  #btn-save:hover { background: var(--accent-h); }
 
   #editor {
     flex: 1;
+    display: none;
     padding: 32px;
     overflow-y: auto;
   }
 
-  #md-input {
+  #text-input {
     width: 100%;
     height: 100%;
     min-height: calc(100vh - 120px);
     border: none;
     outline: none;
     background: transparent;
-    font-family: "SF Mono", "Fira Code", "Cascadia Code", monospace;
-    font-size: 14px;
-    line-height: 1.7;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
     color: var(--text);
     resize: none;
-    tab-size: 2;
   }
-
-  #viewer {
-    flex: 1;
-    padding: 32px 48px;
-    overflow-y: auto;
-    display: none;
-  }
-
-  /* ── rendered markdown ── */
-  #viewer .prose {
-    max-width: 720px;
-    margin: 0 auto;
-    line-height: 1.75;
-  }
-  #viewer .prose h1 { font-size: 2em;   font-weight: 700; margin: 0 0 .5em;   letter-spacing: -.5px; }
-  #viewer .prose h2 { font-size: 1.5em; font-weight: 600; margin: 1.5em 0 .5em; letter-spacing: -.3px; }
-  #viewer .prose h3 { font-size: 1.2em; font-weight: 600; margin: 1.2em 0 .4em; }
-  #viewer .prose h4, #viewer .prose h5, #viewer .prose h6 { font-weight: 600; margin: 1em 0 .4em; }
-  #viewer .prose p  { margin: 0 0 1em; }
-  #viewer .prose a  { color: var(--accent); text-decoration: underline; }
-  #viewer .prose a:hover { color: var(--accent-h); }
-  #viewer .prose ul, #viewer .prose ol { margin: 0 0 1em 1.5em; }
-  #viewer .prose li { margin-bottom: .25em; }
-  #viewer .prose blockquote {
-    border-left: 3px solid var(--border);
-    margin: 0 0 1em;
-    padding: .25em 1em;
-    color: var(--muted);
-  }
-  #viewer .prose code {
-    font-family: "SF Mono", "Fira Code", monospace;
-    font-size: .875em;
-    background: #f0f0ee;
-    padding: .15em .4em;
-    border-radius: 4px;
-  }
-  #viewer .prose pre {
-    background: #1e1e1e;
-    color: #d4d4d4;
-    padding: 16px 20px;
-    border-radius: var(--radius);
-    overflow-x: auto;
-    margin: 0 0 1em;
-  }
-  #viewer .prose pre code {
-    background: none;
-    padding: 0;
-    font-size: .875em;
-    color: inherit;
-  }
-  #viewer .prose table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 0 0 1em;
-    font-size: .9em;
-  }
-  #viewer .prose th, #viewer .prose td {
-    padding: 8px 12px;
-    border: 1px solid var(--border);
-    text-align: left;
-  }
-  #viewer .prose th { background: var(--bg); font-weight: 600; }
-  #viewer .prose hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
-  #viewer .prose img { max-width: 100%; border-radius: var(--radius); }
+  #text-input::placeholder { color: var(--muted); }
 
   /* ── welcome screen ── */
   #welcome {
@@ -282,7 +204,7 @@
   #welcome svg { opacity: .3; }
   #welcome p { font-size: 14px; }
 
-  /* ── status toast ── */
+  /* ── toast ── */
   #toast {
     position: fixed;
     bottom: 24px;
@@ -299,9 +221,6 @@
     z-index: 100;
   }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-  /* ── loading indicator ── */
-  .loading { color: var(--muted); font-size: 13px; padding: 24px 16px; text-align: center; }
 </style>
 </head>
 <body>
@@ -321,98 +240,23 @@
       <polyline points="14 2 14 8 20 8"/>
       <line x1="16" y1="13" x2="8" y2="13"/>
       <line x1="16" y1="17" x2="8" y2="17"/>
-      <polyline points="10 9 9 9 8 9"/>
     </svg>
     <p>Select a document or create a new one</p>
   </div>
 
   <div id="toolbar" style="display:none">
     <input id="title-input" type="text" placeholder="Untitled document" spellcheck="false">
-    <div class="btn-group">
-      <button class="btn" id="btn-toggle-mode">Preview</button>
-      <button class="btn btn-primary" id="btn-save">Save</button>
-    </div>
+    <button id="btn-save">Save</button>
   </div>
 
-  <div id="content-area" style="display:none">
-    <div id="editor">
-      <textarea id="md-input" placeholder="Write markdown here…" spellcheck="false"></textarea>
-    </div>
-    <div id="viewer"><div class="prose" id="prose-content"></div></div>
+  <div id="editor">
+    <textarea id="text-input" placeholder="Start writing…" spellcheck="false"></textarea>
   </div>
 </main>
 
 <div id="toast"></div>
 
 <script>
-// ── marked.js (MIT) — minimal inline build ─────────────────────────────────
-// Full marked.js is large; we use a lightweight self-contained renderer.
-// Source: derived from marked 4.x core, stripped to essential tokens only.
-(function(global){
-"use strict";
-function escape(s,e){return s.replace(e?/&(?:lt|gt|quot|amp|#\d+);/g:/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
-function marked(src){
-  // block rules
-  src=src.replace(/\r\n|\r/g,"\n").replace(/\t/g,"    ").replace(/^ +$/gm,"");
-  var out="",cap;
-  var rules={
-    heading:   /^ *(#{1,6}) +([^\n]+?) *(?:#+ *)?\n*/,
-    hr:        /^ {0,3}([-*_])(?: *\1){2,} *\n*/,
-    blockquote:/^ {0,3}((?:> ?[^\n]*\n*)+)\n*/,
-    code:      /^( {4}[^\n]+\n*)+/,
-    fences:    /^ *(`{3,}|~{3,}) *(\S+)? *\n([\s\S]+?)\n? *\1 *\n*/,
-    list:      /^( {0,3})((?:[*+-]|\d+\.) )[\s\S]+?(?:\n{2,}(?! )(?!\1(?:[*+-]|\d+\.) )\n*|\s*$)/,
-    table:     /^\|.+\|\n\| *:?-+:? *(?:\| *:?-+:? *)*\|\n(?:\|.+\|\n)*/,
-    paragraph: /^((?:[^\n]+\n?(?!hr|heading|blockquote|fences|list|table))+)\n*/,
-    text:      /^[^\n]+/
-  };
-  function parseInline(s){
-    return s
-      .replace(/!\[([^\]]*)\]\(([^)]+)\)/g,function(_,a,h){return'<img alt="'+escape(a)+'" src="'+escape(h)+'">'})
-      .replace(/\[([^\]]+)\]\(([^)]+)\)/g,function(_,t,h){return'<a href="'+escape(h)+'">'+t+'</a>'})
-      .replace(/(`+)([^`]|[^`][\s\S]*?[^`])\1/g,function(_,__,c){return'<code>'+escape(c.trim())+'</code>'})
-      .replace(/\*\*\*(.+?)\*\*\*/g,"<strong><em>$1</em></strong>")
-      .replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")
-      .replace(/\*(.+?)\*/g,"<em>$1</em>")
-      .replace(/~~(.+?)~~/g,"<del>$1</del>")
-      .replace(/  \n/g,"<br>\n");
-  }
-  function parseList(src){
-    var items=src.replace(/\n{2,}/g,"\n").split(/\n(?=[*+\-]|\d+\.)/);
-    var ordered=/^\d+\./.test(items[0]);
-    var tag=ordered?"ol":"ul";
-    var html="<"+tag+">\n";
-    items.forEach(function(item){
-      html+="<li>"+parseInline(item.replace(/^[*+\-]\s+|\d+\.\s+/,"").trim())+"</li>\n";
-    });
-    return html+"</"+tag+">\n";
-  }
-  function parseTable(src){
-    var lines=src.trim().split("\n");
-    var headers=lines[0].replace(/^\||\|$/g,"").split("|").map(function(c){return"<th>"+parseInline(c.trim())+"</th>"}).join("");
-    var rows=lines.slice(2).map(function(r){
-      return"<tr>"+r.replace(/^\||\|$/g,"").split("|").map(function(c){return"<td>"+parseInline(c.trim())+"</td>"}).join("")+"</tr>";
-    }).join("\n");
-    return"<table>\n<thead><tr>"+headers+"</tr></thead>\n<tbody>\n"+rows+"\n</tbody></table>\n";
-  }
-  while(src){
-    if(cap=rules.fences.exec(src)){src=src.substring(cap[0].length);out+="<pre><code"+(cap[2]?' class="language-'+escape(cap[2])+'"':"")+">"+escape(cap[3])+"</code></pre>\n";continue}
-    if(cap=rules.heading.exec(src)){src=src.substring(cap[0].length);var l=cap[1].length;out+="<h"+l+">"+parseInline(cap[2])+"</h"+l+">\n";continue}
-    if(cap=rules.hr.exec(src)){src=src.substring(cap[0].length);out+="<hr>\n";continue}
-    if(cap=rules.blockquote.exec(src)){src=src.substring(cap[0].length);out+="<blockquote>"+marked(cap[1].replace(/^ *> ?/gm,""))+"</blockquote>\n";continue}
-    if(cap=rules.code.exec(src)){src=src.substring(cap[0].length);out+="<pre><code>"+escape(cap[0].replace(/^ {4}/gm,"").trimEnd())+"</code></pre>\n";continue}
-    if(cap=rules.table.exec(src)){src=src.substring(cap[0].length);out+=parseTable(cap[0]);continue}
-    if(cap=rules.list.exec(src)){src=src.substring(cap[0].length);out+=parseList(cap[0]);continue}
-    if(cap=rules.paragraph.exec(src)){src=src.substring(cap[0].length);out+="<p>"+parseInline(cap[1].trim())+"</p>\n";continue}
-    if(cap=rules.text.exec(src)){src=src.substring(cap[0].length);out+="<p>"+parseInline(cap[0])+"</p>\n";continue}
-    break;
-  }
-  return out;
-}
-global.marked=marked;
-})(window);
-
-// ── app ────────────────────────────────────────────────────────────────────
 const api = {
   list:   ()         => fetch('/api/docs').then(r => r.json()),
   get:    id         => fetch(`/api/docs/${id}`).then(r => r.json()),
@@ -421,27 +265,17 @@ const api = {
   delete: id         => fetch(`/api/docs/${id}`, {method:'DELETE'}).then(r => r.json()),
 };
 
-let state = {
-  docs:     [],
-  activeId: null,
-  mode:     'edit',   // 'edit' | 'view'
-  dirty:    false,
-};
+let state = { docs: [], activeId: null, dirty: false };
 
-// elements
-const docList      = document.getElementById('doc-list');
-const welcome      = document.getElementById('welcome');
-const toolbar      = document.getElementById('toolbar');
-const contentArea  = document.getElementById('content-area');
-const titleInput   = document.getElementById('title-input');
-const mdInput      = document.getElementById('md-input');
-const editor       = document.getElementById('editor');
-const viewer       = document.getElementById('viewer');
-const proseContent = document.getElementById('prose-content');
-const btnNew       = document.getElementById('btn-new');
-const btnSave      = document.getElementById('btn-save');
-const btnToggle    = document.getElementById('btn-toggle-mode');
-const toast        = document.getElementById('toast');
+const docList   = document.getElementById('doc-list');
+const welcome   = document.getElementById('welcome');
+const toolbar   = document.getElementById('toolbar');
+const editor    = document.getElementById('editor');
+const titleInput = document.getElementById('title-input');
+const textInput  = document.getElementById('text-input');
+const btnNew    = document.getElementById('btn-new');
+const btnSave   = document.getElementById('btn-save');
+const toast     = document.getElementById('toast');
 
 // ── toast ──
 let toastTimer;
@@ -452,17 +286,21 @@ function showToast(msg) {
   toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
 }
 
-// ── render sidebar ──
+// ── date formatting ──
 function fmtDate(ts) {
   if (!ts) return '';
   const d = new Date(ts * 1000);
   const now = new Date();
-  if (d.toDateString() === now.toDateString()) {
-    return d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-  }
-  return d.toLocaleDateString([], {month:'short', day:'numeric'});
+  if (d.toDateString() === now.toDateString())
+    return d.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+  return d.toLocaleDateString([], {month: 'short', day: 'numeric'});
 }
 
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── sidebar ──
 function renderSidebar() {
   if (state.docs.length === 0) {
     docList.innerHTML = '<div id="empty-state">No documents yet.<br>Create one to get started.</div>';
@@ -480,61 +318,37 @@ function renderSidebar() {
   `).join('');
 }
 
-function escapeHtml(s) {
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
-
-// ── show/hide panels ──
+// ── panels ──
 function showWelcome() {
-  welcome.style.display      = 'flex';
-  toolbar.style.display      = 'none';
-  contentArea.style.display  = 'none';
+  welcome.style.display = 'flex';
+  toolbar.style.display = 'none';
+  editor.style.display  = 'none';
   state.activeId = null;
   renderSidebar();
 }
 
 function showEditor(doc) {
-  welcome.style.display      = 'none';
-  toolbar.style.display      = 'flex';
-  contentArea.style.display  = 'flex';
-  titleInput.value = doc.title || '';
-  mdInput.value    = doc.content || '';
+  welcome.style.display = 'none';
+  toolbar.style.display = 'flex';
+  editor.style.display  = 'flex';
+  titleInput.value = doc.title   || '';
+  textInput.value  = doc.content || '';
   state.dirty = false;
-  setMode('edit');
+  textInput.focus();
   renderSidebar();
 }
 
-function setMode(mode) {
-  state.mode = mode;
-  if (mode === 'edit') {
-    editor.style.display = 'flex';
-    viewer.style.display = 'none';
-    btnToggle.textContent = 'Preview';
-    mdInput.focus();
-  } else {
-    editor.style.display = 'none';
-    viewer.style.display = 'flex';
-    btnToggle.textContent = 'Edit';
-    proseContent.innerHTML = marked(mdInput.value);
-  }
-}
-
-// ── load docs list ──
+// ── load docs ──
 async function loadDocs() {
-  docList.innerHTML = '<div class="loading">Loading…</div>';
-  try {
-    state.docs = await api.list();
-  } catch(e) {
-    state.docs = [];
-  }
+  docList.innerHTML = '<div id="empty-state">Loading…</div>';
+  try { state.docs = await api.list(); } catch(e) { state.docs = []; }
   renderSidebar();
 }
 
 // ── open doc ──
 async function openDoc(id) {
   if (state.activeId === id) return;
-  if (state.dirty && !confirm('You have unsaved changes. Discard them?')) return;
-
+  if (state.dirty && !confirm('Discard unsaved changes?')) return;
   state.activeId = id;
   try {
     const doc = await api.get(id);
@@ -544,20 +358,19 @@ async function openDoc(id) {
   }
 }
 
-// ── save doc ──
+// ── save ──
 async function saveDoc() {
   const title   = titleInput.value.trim() || 'Untitled';
-  const content = mdInput.value;
-
+  const content = textInput.value;
   try {
     if (state.activeId) {
       await api.update(state.activeId, title, content);
       const doc = state.docs.find(d => d.id === state.activeId);
-      if (doc) { doc.title = title; doc.modified = Math.floor(Date.now()/1000); }
+      if (doc) { doc.title = title; doc.modified = Math.floor(Date.now() / 1000); }
     } else {
       const res = await api.create(title, content);
       state.activeId = res.id;
-      state.docs.push({id: res.id, title, modified: Math.floor(Date.now()/1000)});
+      state.docs.push({id: res.id, title, modified: Math.floor(Date.now() / 1000)});
     }
     state.dirty = false;
     renderSidebar();
@@ -569,7 +382,7 @@ async function saveDoc() {
 
 // ── new doc ──
 function newDoc() {
-  if (state.dirty && !confirm('You have unsaved changes. Discard them?')) return;
+  if (state.dirty && !confirm('Discard unsaved changes?')) return;
   state.activeId = null;
   state.dirty    = false;
   showEditor({title: '', content: ''});
@@ -589,7 +402,7 @@ async function deleteDoc(id) {
   }
 }
 
-// ── keyboard shortcut (Ctrl/Cmd+S) ──
+// ── keyboard shortcut ──
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key === 's') {
     e.preventDefault();
@@ -597,8 +410,8 @@ document.addEventListener('keydown', e => {
   }
 });
 
-// ── mark dirty on edit ──
-mdInput.addEventListener('input',    () => { state.dirty = true; });
+// ── dirty tracking ──
+textInput.addEventListener('input',  () => { state.dirty = true; });
 titleInput.addEventListener('input', () => { state.dirty = true; });
 
 // ── event delegation ──
@@ -609,9 +422,8 @@ docList.addEventListener('click', e => {
   if (item) openDoc(item.dataset.id);
 });
 
-btnNew.addEventListener('click',    newDoc);
-btnSave.addEventListener('click',   saveDoc);
-btnToggle.addEventListener('click', () => setMode(state.mode === 'edit' ? 'view' : 'edit'));
+btnNew.addEventListener('click',  newDoc);
+btnSave.addEventListener('click', saveDoc);
 
 // ── boot ──
 loadDocs();
